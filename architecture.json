@@ -1,23 +1,112 @@
 {
   "id": "tracerecover",
-  "title": "TraceRecover — Self-Healing LLM Agent Reliability",
-  "subtitle": "Plan -> Execute -> Recover -> Verify -> Decide (100 tasks · 300 paired runs · 0% hallucination)",
+  "title": "TraceRecover — Self-Healing LLM Agent Reliability Architecture",
+  "subtitle": "FastAPI Dashboard · Gemini 503 Failover · 4-bit QLoRA Recovery (Qwen2.5-7B-Instruct) · 219 Passing Tests · 0% Hallucination",
+  "lanes": [
+    { "id": "client", "title": "Client & Planning", "accent": "#38BDF8" },
+    { "id": "execution", "title": "Execution & Faults", "accent": "#818CF8" },
+    { "id": "recovery", "title": "QLoRA Recovery", "accent": "#F59E0B" },
+    { "id": "decision", "title": "Verification & Decision", "accent": "#10B981" }
+  ],
   "nodes": [
-    { "id": "user_task", "label": "User Task", "type": "start", "layer": 0, "description": "Incoming user query or multi-step benchmark task requiring external tool calls.", "tech": "CLI / FastAPI", "module": "open_ended_runner.py" },
-    { "id": "plan", "label": "Plan", "type": "process", "layer": 1, "description": "Decomposes the task into structured ReAct tool invocations with expected schemas.", "tech": "Python · ReAct", "module": "provider_adapter.py" },
-    { "id": "execute", "label": "Execute", "type": "process", "layer": 2, "description": "Invokes external tools and logs granular JSONL execution traces for every step.", "tech": "Python · JSONL", "module": "open_ended_runner.py" },
-    { "id": "fault_inject", "label": "Fault Injection", "type": "error", "layer": 2, "description": "Configurable fault harness injecting timeout, wrong-output, empty-result, and bad-argument failures.", "tech": "Fault Harness", "module": "fault_injector.py" },
-    { "id": "verify", "label": "Verify", "type": "decision", "layer": 3, "description": "Evidence-grounded NLI verifier & uncertainty taxonomy check before answering.", "tech": "NLI · Uncertainty", "module": "verifier.py / uncertainty_taxonomy.py" },
-    { "id": "recover", "label": "Recover Loop", "type": "error", "layer": 4, "description": "Localizes tool failure and triggers targeted evidence-grounded retry or fallback tool call.", "tech": "Self-Healing", "module": "synthesizer.py" },
-    { "id": "decide", "label": "Decide (ANSWER / WARN / ABSTAIN)", "type": "output", "layer": 4, "description": "Calibration gate emitting grounded ANSWER, uncertainty WARN, or safe ABSTAIN (0% hallucination).", "tech": "Calibration · Dashboard", "module": "web_dashboard.py" }
+    {
+      "id": "fastapi_ui",
+      "lane": "client",
+      "layer": 0,
+      "type": "start",
+      "label": "FastAPI / Uvicorn Dashboard",
+      "tech": "FastAPI · Uvicorn",
+      "metric": "POST /api/run · Live Demo UI",
+      "module": "web_dashboard.py",
+      "description": "Serves POST /api/run execution requests and streams live JSONL trace inspection in the interactive web dashboard.",
+      "io": "User task query -> HTTP/JSON run request",
+      "fallback": "Returns structured 422 validation error or replays cached benchmark trace"
+    },
+    {
+      "id": "planner",
+      "lane": "client",
+      "layer": 0,
+      "type": "process",
+      "label": "Planner & Failover Router",
+      "tech": "agent/planner.py",
+      "metric": "Gemini 503 failover + local",
+      "module": "agent/planner.py",
+      "description": "Decomposes tasks into typed ReAct tool steps with automatic Gemini 503 failover and deterministic local model routing.",
+      "io": "HTTP/JSON task -> Typed tool-call trace plan",
+      "fallback": "Fails over automatically from Gemini 503 to local adapter without dropping context"
+    },
+    {
+      "id": "runner",
+      "lane": "execution",
+      "layer": 1,
+      "type": "process",
+      "label": "Open-Ended Runner & Faults",
+      "tech": "open_ended_runner.py",
+      "metric": "Fault Injection Harness",
+      "module": "open_ended_runner.py",
+      "description": "Executes tool pipelines, captures step-level JSONL traces, and evaluates resilience across 0%/20%/40% injected faults.",
+      "io": "Trace Context -> Tool observations or Fault Signal",
+      "fallback": "Isolates timeouts, wrong outputs, and bad args into structured fault signals"
+    },
+    {
+      "id": "qlora_synth",
+      "lane": "recovery",
+      "layer": 2,
+      "type": "data",
+      "label": "4-bit QLoRA Synthesizer",
+      "tech": "Qwen2.5-7B-Instruct",
+      "metric": "934 train / 235 val",
+      "module": "synthesizer.py",
+      "description": "Fine-tuned 4-bit QLoRA Qwen2.5-7B-Instruct recovery synthesizer generating evidence-grounded corrective plans from fault traces.",
+      "io": "Fault Signal + Trace -> Recovered Plan",
+      "fallback": "Escalates to conservative abstain path when recovery confidence is below threshold"
+    },
+    {
+      "id": "verifier",
+      "lane": "decision",
+      "layer": 3,
+      "type": "decision",
+      "label": "Deterministic Verifier",
+      "tech": "verifier.py",
+      "metric": "219 passing tests",
+      "module": "verifier.py",
+      "description": "Validates every candidate answer and recovered tool output against execution trace evidence (backed by 219 passing unit/integration tests).",
+      "io": "Recovered Plan / Trace -> Verified Verdict",
+      "fallback": "Rejects ungrounded claims and routes immediately to crimson abstain branch"
+    },
+    {
+      "id": "decision_gate",
+      "lane": "decision",
+      "layer": 3,
+      "type": "output",
+      "label": "Decision Gate (ANSWER / WARN)",
+      "tech": "Calibration Gate",
+      "metric": "ANSWER / WARN · 0% Hallucination",
+      "module": "uncertainty_taxonomy.py",
+      "description": "Calibration gate emitting grounded ANSWER or uncertainty-flagged WARN responses backed by verified trace evidence.",
+      "io": "Verified Verdict -> Grounded response JSON",
+      "fallback": "Downgrades borderline evidence to WARN with explicit uncertainty rationale"
+    },
+    {
+      "id": "abstain_branch",
+      "lane": "decision",
+      "layer": 3,
+      "type": "error",
+      "label": "Crimson ABSTAIN / Fault Branch",
+      "tech": "Evidence Gate",
+      "metric": "Unverified -> Safe ABSTAIN",
+      "module": "uncertainty_taxonomy.py",
+      "description": "Halts unverified or irrecoverably faulted traces with an explicit ABSTAIN verdict to guarantee 0% hallucination.",
+      "io": "Fault Signal -> Auditable ABSTAIN payload",
+      "fallback": "Logs full JSONL diagnostic trace for post-hoc inspection"
+    }
   ],
   "edges": [
-    { "from": "user_task", "to": "plan", "label": "task" },
-    { "from": "plan", "to": "execute", "label": "tool plan" },
-    { "from": "fault_inject", "to": "execute", "label": "0/20/40% faults", "kind": "error" },
-    { "from": "execute", "to": "verify", "label": "JSONL trace" },
-    { "from": "verify", "to": "recover", "label": "fault / low conf", "kind": "error" },
-    { "from": "recover", "to": "execute", "label": "re-execute", "kind": "feedback" },
-    { "from": "verify", "to": "decide", "label": "verified" }
+    { "from": "fastapi_ui", "to": "planner", "label": "HTTP/JSON", "kind": "data" },
+    { "from": "planner", "to": "runner", "label": "Trace Context", "kind": "data" },
+    { "from": "runner", "to": "qlora_synth", "label": "Fault Signal", "kind": "alert" },
+    { "from": "qlora_synth", "to": "verifier", "label": "Recovered Plan", "kind": "data" },
+    { "from": "verifier", "to": "decision_gate", "label": "Verified Verdict", "kind": "output" },
+    { "from": "verifier", "to": "abstain_branch", "label": "Fault Signal", "kind": "alert" }
   ]
 }

@@ -2,10 +2,11 @@ name: Generate Animated Architecture SVG
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
     paths:
       - "architecture.json"
       - "tools/make_architecture_svg.mjs"
+      - "tools/make_advanced_architecture_svg.mjs"
   workflow_dispatch:
 
 permissions:
@@ -15,14 +16,21 @@ jobs:
   build-architecture:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
 
       - name: Generate docs/architecture.svg and docs/architecture.mmd
-        run: node tools/make_architecture_svg.mjs architecture.json docs
+        run: |
+          if [ -f tools/make_advanced_architecture_svg.mjs ]; then
+            node tools/make_advanced_architecture_svg.mjs architecture.json docs
+          else
+            node tools/make_architecture_svg.mjs architecture.json docs
+          fi
 
       - name: Commit updated diagrams
         run: |

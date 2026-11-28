@@ -1,28 +1,35 @@
 flowchart LR
-  user_task(["User Task"])
-  plan["Plan"]
-  execute["Execute"]
-  fault_inject["Fault Injection"]
-  verify{"Verify"}
-  recover["Recover Loop"]
-  decide[("Decide (ANSWER / WARN / ABSTAIN)")]
-  user_task -->|task| plan
-  plan -->|tool plan| execute
-  fault_inject -.->|0/20/40% faults| execute
-  execute -->|JSONL trace| verify
-  verify -.->|fault / low conf| recover
-  recover -.->|re-execute| execute
-  verify -->|verified| decide
+  subgraph client["Client & Planning"]
+    fastapi_ui["FastAPI / Uvicorn Dashboard<br/>[FastAPI · Uvicorn]<br/>POST /api/run · Live Demo UI"]
+    planner["Planner & Failover Router<br/>[agent/planner.py]<br/>Gemini 503 failover + local"]
+  end
+  subgraph execution["Execution & Faults"]
+    runner["Open-Ended Runner & Faults<br/>[open_ended_runner.py]<br/>Fault Injection Harness"]
+  end
+  subgraph recovery["QLoRA Recovery"]
+    qlora_synth[("4-bit QLoRA Synthesizer<br/>[Qwen2.5-7B-Instruct]<br/>934 train / 235 val")]
+  end
+  subgraph decision["Verification & Decision"]
+    verifier{"Deterministic Verifier<br/>[verifier.py]<br/>219 passing tests"}
+    decision_gate[("Decision Gate (ANSWER / WARN)<br/>[Calibration Gate]<br/>ANSWER / WARN · 0% Hallucination")]
+    abstain_branch["Crimson ABSTAIN / Fault Branch<br/>[Evidence Gate]<br/>Unverified -> Safe ABSTAIN"]
+  end
+  fastapi_ui -->|"HTTP/JSON"| planner
+  planner -->|"Trace Context"| runner
+  runner -.->|"Fault Signal"| qlora_synth
+  qlora_synth -->|"Recovered Plan"| verifier
+  verifier -->|"Verified Verdict"| decision_gate
+  verifier -.->|"Fault Signal"| abstain_branch
+  classDef data fill:#3B1F06,stroke:#F59E0B,color:#F8FAFC;
+  classDef process fill:#13203A,stroke:#38BDF8,color:#F8FAFC;
+  classDef decision fill:#1E1B4B,stroke:#818CF8,color:#F8FAFC;
+  classDef error fill:#3F0A0A,stroke:#FF2A2A,color:#F8FAFC;
+  classDef output fill:#042F2E,stroke:#10B981,color:#F8FAFC;
   classDef start fill:#064E3B,stroke:#10B981,color:#F8FAFC;
-  classDef process fill:#172554,stroke:#3B82F6,color:#F8FAFC;
-  classDef decision fill:#1E1B4B,stroke:#6366F1,color:#F8FAFC;
-  classDef data fill:#451A03,stroke:#F59E0B,color:#F8FAFC;
-  classDef error fill:#450A0A,stroke:#EF4444,color:#F8FAFC;
-  classDef output fill:#042F2E,stroke:#14B8A6,color:#F8FAFC;
-  class user_task start;
-  class plan process;
-  class execute process;
-  class fault_inject error;
-  class verify decision;
-  class recover error;
-  class decide output;
+  class fastapi_ui start;
+  class planner process;
+  class runner process;
+  class qlora_synth data;
+  class verifier decision;
+  class decision_gate output;
+  class abstain_branch error;

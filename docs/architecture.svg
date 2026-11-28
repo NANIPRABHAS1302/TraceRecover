@@ -1,124 +1,191 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1090" height="396" viewBox="0 0 1090 396" role="img" aria-label="TraceRecover — Self-Healing LLM Agent Reliability">
-  <style>
-    .bg { fill: #0d1117; stroke: #30363d; stroke-width: 1.5; }
-    .title { font: 700 16px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #f8fafc; }
-    .sub { font: 500 11.5px 'Fira Code', ui-monospace, monospace; fill: #94a3b8; }
-    .nlbl { font: 700 11.5px 'Inter', -apple-system, sans-serif; fill: #f8fafc; text-anchor: middle; }
-    .ntech { font: 500 9.5px 'Fira Code', ui-monospace, monospace; fill: #cbd5e1; text-anchor: middle; }
-    .elbl { font: 500 10px 'Fira Code', ui-monospace, monospace; fill: #94a3b8; text-anchor: middle; }
-    .flow { animation: dash 1.5s linear infinite; }
-    .nshape { animation: glow 4.5s ease-in-out infinite; }
-    @keyframes dash { from { stroke-dashoffset: 28; } to { stroke-dashoffset: 0; } }
-    @keyframes glow { 0%, 100% { filter: drop-shadow(0 0 0px rgba(239,68,68,0)); } 50% { filter: drop-shadow(0 0 8px rgba(239,68,68,0.55)); } }
-    @media (prefers-reduced-motion: reduce) { .flow, .nshape { animation: none; } }
-  </style>
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="516" viewBox="0 0 1112 516" role="img" aria-labelledby="advArchTitle advArchDesc">
+  <title id="advArchTitle">TraceRecover — Self-Healing LLM Agent Reliability Architecture</title>
+  <desc id="advArchDesc">FastAPI Dashboard · Gemini 503 Failover · 4-bit QLoRA Recovery (Qwen2.5-7B-Instruct) · 219 Passing Tests · 0% Hallucination</desc>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748B"/>
-    </marker>
-    <linearGradient id="accentBar" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#DC2626"/>
-      <stop offset="50%" stop-color="#EF4444"/>
-      <stop offset="100%" stop-color="#38BDF8"/>
+    <linearGradient id="topBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF2A2A"/>
+      <stop offset="45%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#10B981"/>
     </linearGradient>
+    <marker id="arrowData" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrowAlert" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#FF2A2A"/>
+    </marker>
+    <marker id="arrowOutput" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#10B981"/>
+    </marker>
+    <style>
+      .title { font: 800 17px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #F8FAFC; letter-spacing: 0.4px; }
+      .sub { font: 500 11.5px 'Fira Code', 'Consolas', monospace; fill: #94A3B8; }
+      .lane-title { font: 700 10px 'Fira Code', 'Consolas', monospace; fill: #E2E8F0; letter-spacing: 0.9px; }
+      .node-title { font: 700 11.5px 'Segoe UI', system-ui, sans-serif; fill: #F8FAFC; text-anchor: middle; }
+      .node-tech { font: 700 9.5px 'Fira Code', 'Consolas', monospace; fill: #E2E8F0; text-anchor: middle; }
+      .node-metric { font: 500 9.5px 'Fira Code', 'Consolas', monospace; fill: #94A3B8; text-anchor: middle; }
+      .edge-pill { font: 700 9px 'Fira Code', 'Consolas', monospace; text-anchor: middle; }
+      .legend { font: 600 10px 'Fira Code', 'Consolas', monospace; fill: #94A3B8; }
+      .edge-flow { animation: flowDash 1.4s linear infinite; }
+      .node-card { animation: cardPulse 4.6s ease-in-out infinite; }
+      @keyframes flowDash { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+      @keyframes cardPulse { 0%, 100% { stroke-opacity: 0.72; } 50% { stroke-opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .edge-flow, .node-card { animation: none; } }
+    </style>
   </defs>
-  <rect x="1" y="1" width="1088" height="394" rx="14" class="bg"/>
-  <rect x="1" y="1" width="1088" height="4" rx="2" fill="url(#accentBar)"/>
-  <text x="24" y="32" class="title">TraceRecover — Self-Healing LLM Agent Reliability</text>
-  <text x="24" y="50" class="sub">Plan -&gt; Execute -&gt; Recover -&gt; Verify -&gt; Decide (100 tasks · 300 paired runs · 0% hallucination)</text>
+
+  <rect x="1" y="1" width="1110" height="514" rx="16" fill="#0D1117" stroke="#30363D" stroke-width="1.5"/>
+  <rect x="1" y="1" width="1110" height="4" rx="2" fill="url(#topBar)"/>
+
+  <!-- Header -->
+  <text x="24" y="33" class="title">TraceRecover — Self-Healing LLM Agent Reliability Architecture</text>
+  <text x="24" y="53" class="sub">FastAPI Dashboard · Gemini 503 Failover · 4-bit QLoRA Recovery (Qwen2.5-7B-Instruct) · 219 Passing Tests · 0% Hallucination</text>
+
+  <!-- Swimlanes, Nodes, Animated Edges -->
   
     <g>
-      <path d="M 195 210 L 250 210" fill="none" stroke="#30363D" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrow)"/>
-      <path id="edge-0" class="flow" d="M 195 210 L 250 210" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="7 7" stroke-linecap="round"/>
-      <circle r="3.6" fill="#38BDF8">
-        <animateMotion dur="2.20s" begin="0.00s" repeatCount="indefinite" path="M 195 210 L 250 210"/>
-      </circle>
-      <text x="222.5" y="202" class="elbl">task</text>
+      <rect x="24" y="74" width="248" height="398" rx="12" fill="#161B22" fill-opacity="0.72" stroke="#30363D" stroke-width="1.1" stroke-dasharray="5 4"/>
+      <rect x="34" y="83" width="228" height="24" rx="6" fill="#0D1117" stroke="#38BDF8" stroke-opacity="0.5" stroke-width="1"/>
+      <circle cx="46" cy="95" r="3.5" fill="#38BDF8"/>
+      <text x="56" y="99" class="lane-title">CLIENT &amp; PLANNING</text>
     </g>
     <g>
-      <path d="M 410 210 L 423.75 210 Q 437.5 210 437.5 196.25 L 437.5 167.75 Q 437.5 154 451.25 154 L 465 154" fill="none" stroke="#30363D" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrow)"/>
-      <path id="edge-1" class="flow" d="M 410 210 L 423.75 210 Q 437.5 210 437.5 196.25 L 437.5 167.75 Q 437.5 154 451.25 154 L 465 154" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="7 7" stroke-linecap="round"/>
-      <circle r="3.6" fill="#38BDF8">
-        <animateMotion dur="2.55s" begin="0.25s" repeatCount="indefinite" path="M 410 210 L 423.75 210 Q 437.5 210 437.5 196.25 L 437.5 167.75 Q 437.5 154 451.25 154 L 465 154"/>
-      </circle>
-      <text x="437.5" y="146" class="elbl">tool plan</text>
+      <rect x="296" y="74" width="248" height="398" rx="12" fill="#161B22" fill-opacity="0.72" stroke="#30363D" stroke-width="1.1" stroke-dasharray="5 4"/>
+      <rect x="306" y="83" width="228" height="24" rx="6" fill="#0D1117" stroke="#818CF8" stroke-opacity="0.5" stroke-width="1"/>
+      <circle cx="318" cy="95" r="3.5" fill="#818CF8"/>
+      <text x="328" y="99" class="lane-title">EXECUTION &amp; FAULTS</text>
     </g>
     <g>
-      <path d="M 545 238 L 545 182" fill="none" stroke="#30363D" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrow)"/>
-      <path id="edge-2" class="flow" d="M 545 238 L 545 182" fill="none" stroke="#EF4444" stroke-width="2" stroke-dasharray="7 7" stroke-linecap="round"/>
-      <circle r="3.6" fill="#EF4444">
-        <animateMotion dur="2.90s" begin="0.50s" repeatCount="indefinite" path="M 545 238 L 545 182"/>
-      </circle>
-      <text x="601" y="210" class="elbl">0/20/40% faults</text>
+      <rect x="568" y="74" width="248" height="398" rx="12" fill="#161B22" fill-opacity="0.72" stroke="#30363D" stroke-width="1.1" stroke-dasharray="5 4"/>
+      <rect x="578" y="83" width="228" height="24" rx="6" fill="#0D1117" stroke="#F59E0B" stroke-opacity="0.5" stroke-width="1"/>
+      <circle cx="590" cy="95" r="3.5" fill="#F59E0B"/>
+      <text x="600" y="99" class="lane-title">QLORA RECOVERY</text>
     </g>
     <g>
-      <path d="M 625 154 L 645.5 154 Q 659.5 154 659.5 168 L 659.5 196 Q 659.5 210 673.5 210 L 694 210" fill="none" stroke="#30363D" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrow)"/>
-      <path id="edge-3" class="flow" d="M 625 154 L 645.5 154 Q 659.5 154 659.5 168 L 659.5 196 Q 659.5 210 673.5 210 L 694 210" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="7 7" stroke-linecap="round"/>
-      <circle r="3.6" fill="#38BDF8">
-        <animateMotion dur="2.20s" begin="0.75s" repeatCount="indefinite" path="M 625 154 L 645.5 154 Q 659.5 154 659.5 168 L 659.5 196 Q 659.5 210 673.5 210 L 694 210"/>
-      </circle>
-      <text x="659.5" y="146" class="elbl">JSONL trace</text>
-    </g>
-    <g>
-      <path d="M 826 210 L 846.5 210 Q 860.5 210 860.5 196 L 860.5 168 Q 860.5 154 874.5 154 L 895 154" fill="none" stroke="#30363D" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrow)"/>
-      <path id="edge-4" class="flow" d="M 826 210 L 846.5 210 Q 860.5 210 860.5 196 L 860.5 168 Q 860.5 154 874.5 154 L 895 154" fill="none" stroke="#EF4444" stroke-width="2" stroke-dasharray="7 7" stroke-linecap="round"/>
-      <circle r="3.6" fill="#EF4444">
-        <animateMotion dur="2.55s" begin="1.00s" repeatCount="indefinite" path="M 826 210 L 846.5 210 Q 860.5 210 860.5 196 L 860.5 168 Q 860.5 154 874.5 154 L 895 154"/>
-      </circle>
-      <text x="860.5" y="146" class="elbl">fault / low conf</text>
-    </g>
-    <g>
-      <path d="M 975 182 L 975 216 Q 975 228 963 228 L 557 228 Q 545 228 545 216 L 545 182" fill="none" stroke="#30363D" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrow)"/>
-      <path id="edge-5" class="flow" d="M 975 182 L 975 216 Q 975 228 963 228 L 557 228 Q 545 228 545 216 L 545 182" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="7 7" stroke-linecap="round"/>
-      <circle r="3.6" fill="#F59E0B">
-        <animateMotion dur="2.90s" begin="1.25s" repeatCount="indefinite" path="M 975 182 L 975 216 Q 975 228 963 228 L 557 228 Q 545 228 545 216 L 545 182"/>
-      </circle>
-      <text x="760" y="242" class="elbl">re-execute</text>
-    </g>
-    <g>
-      <path d="M 826 210 L 846.5 210 Q 860.5 210 860.5 224 L 860.5 252 Q 860.5 266 874.5 266 L 895 266" fill="none" stroke="#30363D" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrow)"/>
-      <path id="edge-6" class="flow" d="M 826 210 L 846.5 210 Q 860.5 210 860.5 224 L 860.5 252 Q 860.5 266 874.5 266 L 895 266" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="7 7" stroke-linecap="round"/>
-      <circle r="3.6" fill="#38BDF8">
-        <animateMotion dur="2.20s" begin="1.50s" repeatCount="indefinite" path="M 826 210 L 846.5 210 Q 860.5 210 860.5 224 L 860.5 252 Q 860.5 266 874.5 266 L 895 266"/>
-      </circle>
-      <text x="860.5" y="202" class="elbl">verified</text>
+      <rect x="840" y="74" width="248" height="398" rx="12" fill="#161B22" fill-opacity="0.72" stroke="#30363D" stroke-width="1.1" stroke-dasharray="5 4"/>
+      <rect x="850" y="83" width="228" height="24" rx="6" fill="#0D1117" stroke="#10B981" stroke-opacity="0.5" stroke-width="1"/>
+      <circle cx="862" cy="95" r="3.5" fill="#10B981"/>
+      <text x="872" y="99" class="lane-title">VERIFICATION &amp; DECISION</text>
     </g>
   
     <g>
-      <rect x="35" y="182" width="160" height="56" rx="28" fill="#064E3B" stroke="#10B981" stroke-width="2" class="nshape" style="animation-delay:0.00s"/>
-      <text x="115" y="211" class="nlbl"><tspan x="115" dy="0">User Task</tspan></text>
-      <text x="115" y="227" class="ntech">CLI / FastAPI</text>
+      <path d="M 148 279 L 148 305" fill="none" stroke="#263041" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrowData)"/>
+      <path class="edge-flow" d="M 148 279 L 148 305" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
+      <circle r="4" fill="#38BDF8" opacity="0.95">
+        <animateMotion dur="2.10s" begin="0.00s" repeatCount="indefinite" path="M 148 279 L 148 305"/>
+      </circle>
+      <rect x="112.2" y="282.0" width="71.6" height="17" rx="8.5" fill="#0D1117" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1"/>
+      <text x="148.0" y="294.0" class="edge-pill" fill="#38BDF8">HTTP/JSON</text>
     </g>
     <g>
-      <rect x="250" y="182" width="160" height="56" rx="10" fill="#172554" stroke="#3B82F6" stroke-width="2" class="nshape" style="animation-delay:0.55s"/>
-      <text x="330" y="211" class="nlbl"><tspan x="330" dy="0">Plan</tspan></text>
-      <text x="330" y="227" class="ntech">Python · ReAct</text>
+      <path d="M 256 349 C 281.2 349, 286.8 292, 312 292" fill="none" stroke="#263041" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrowData)"/>
+      <path class="edge-flow" d="M 256 349 C 281.2 349, 286.8 292, 312 292" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
+      <circle r="4" fill="#38BDF8" opacity="0.95">
+        <animateMotion dur="2.45s" begin="0.28s" repeatCount="indefinite" path="M 256 349 C 281.2 349, 286.8 292, 312 292"/>
+      </circle>
+      <rect x="235.4" y="302.5" width="97.2" height="17" rx="8.5" fill="#0D1117" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1"/>
+      <text x="284.0" y="314.5" class="edge-pill" fill="#38BDF8">Trace Context</text>
     </g>
     <g>
-      <rect x="465" y="126" width="160" height="56" rx="10" fill="#172554" stroke="#3B82F6" stroke-width="2" class="nshape" style="animation-delay:1.10s"/>
-      <text x="545" y="155" class="nlbl"><tspan x="545" dy="0">Execute</tspan></text>
-      <text x="545" y="171" class="ntech">Python · JSONL</text>
+      <path d="M 528 292 L 584 292" fill="none" stroke="#263041" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrowAlert)"/>
+      <path class="edge-flow" d="M 528 292 L 584 292" fill="none" stroke="#FF2A2A" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
+      <circle r="4" fill="#FF2A2A" opacity="0.95">
+        <animateMotion dur="2.80s" begin="0.56s" repeatCount="indefinite" path="M 528 292 L 584 292"/>
+      </circle>
+      <rect x="510.6" y="271.0" width="90.8" height="17" rx="8.5" fill="#0D1117" stroke="#FF2A2A" stroke-opacity="0.55" stroke-width="1"/>
+      <text x="556.0" y="283.0" class="edge-pill" fill="#FF2A2A">Fault Signal</text>
     </g>
     <g>
-      <rect x="465" y="238" width="160" height="56" rx="10" fill="#450A0A" stroke="#EF4444" stroke-width="2" class="nshape" style="animation-delay:1.65s"/>
-      <text x="545" y="267" class="nlbl"><tspan x="545" dy="0">Fault Injection</tspan></text>
-      <text x="545" y="283" class="ntech">Fault Harness</text>
+      <path d="M 800 292 C 825.2 292, 830.8 178, 856 178" fill="none" stroke="#263041" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrowData)"/>
+      <path class="edge-flow" d="M 800 292 C 825.2 292, 830.8 178, 856 178" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
+      <circle r="4" fill="#38BDF8" opacity="0.95">
+        <animateMotion dur="2.10s" begin="0.84s" repeatCount="indefinite" path="M 800 292 C 825.2 292, 830.8 178, 856 178"/>
+      </circle>
+      <rect x="776.2" y="217.0" width="103.6" height="17" rx="8.5" fill="#0D1117" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1"/>
+      <text x="828.0" y="229.0" class="edge-pill" fill="#38BDF8">Recovered Plan</text>
     </g>
     <g>
-      <polygon points="760,176 826,210 760,244 694,210" fill="#1E1B4B" stroke="#6366F1" stroke-width="2" class="nshape" style="animation-delay:2.20s"/>
-      <text x="760" y="211" class="nlbl"><tspan x="760" dy="0">Verify</tspan></text>
-      <text x="760" y="227" class="ntech">NLI · Uncertainty</text>
+      <path d="M 964 222 L 964 248" fill="none" stroke="#263041" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrowOutput)"/>
+      <path class="edge-flow" d="M 964 222 L 964 248" fill="none" stroke="#10B981" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
+      <circle r="4" fill="#10B981" opacity="0.95">
+        <animateMotion dur="2.45s" begin="1.12s" repeatCount="indefinite" path="M 964 222 L 964 248"/>
+      </circle>
+      <rect x="905.8" y="225.0" width="116.4" height="17" rx="8.5" fill="#0D1117" stroke="#10B981" stroke-opacity="0.55" stroke-width="1"/>
+      <text x="964.0" y="237.0" class="edge-pill" fill="#10B981">Verified Verdict</text>
     </g>
     <g>
-      <rect x="895" y="126" width="160" height="56" rx="10" fill="#450A0A" stroke="#EF4444" stroke-width="2" class="nshape" style="animation-delay:2.75s"/>
-      <text x="975" y="155" class="nlbl"><tspan x="975" dy="0">Recover Loop</tspan></text>
-      <text x="975" y="171" class="ntech">Self-Healing</text>
+      <path d="M 964 222 L 964 362" fill="none" stroke="#263041" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrowAlert)"/>
+      <path class="edge-flow" d="M 964 222 L 964 362" fill="none" stroke="#FF2A2A" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
+      <circle r="4" fill="#FF2A2A" opacity="0.95">
+        <animateMotion dur="2.80s" begin="1.40s" repeatCount="indefinite" path="M 964 222 L 964 362"/>
+      </circle>
+      <rect x="918.6" y="282.0" width="90.8" height="17" rx="8.5" fill="#0D1117" stroke="#FF2A2A" stroke-opacity="0.55" stroke-width="1"/>
+      <text x="964.0" y="294.0" class="edge-pill" fill="#FF2A2A">Fault Signal</text>
+    </g>
+  
+    <g>
+      <rect x="40" y="191" width="216" height="88" rx="11" fill="#064E3B" stroke="#10B981" stroke-width="1.7" class="node-card" style="animation-delay:0.00s"/>
+      <rect x="41" y="192" width="214" height="3" rx="1.5" fill="#10B981" opacity="0.85"/>
+      <text x="148" y="212" class="node-title"><tspan x="148" dy="0">FastAPI / Uvicorn</tspan><tspan x="148" dy="13.5">Dashboard</tspan></text>
+      <rect x="86.5" y="235" width="123.1" height="18" rx="9" fill="#0D1117" stroke="#10B981" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="148" y="247.5" class="node-tech">FastAPI · Uvicorn</text>
+      <text x="148" y="268" class="node-metric">POST /api/run · Live Demo UI</text>
     </g>
     <g>
-      <rect x="895" y="238" width="160" height="56" rx="22" fill="#042F2E" stroke="#14B8A6" stroke-width="2" class="nshape" style="animation-delay:3.30s"/>
-      <text x="975" y="260" class="nlbl"><tspan x="975" dy="0">Decide (ANSWER / WARN</tspan><tspan x="975" dy="13">/ ABSTAIN)</tspan></text>
-      <text x="975" y="286" class="ntech">Calibration · Dashboard</text>
+      <rect x="40" y="305" width="216" height="88" rx="11" fill="#13203A" stroke="#38BDF8" stroke-width="1.7" class="node-card" style="animation-delay:0.45s"/>
+      <rect x="41" y="306" width="214" height="3" rx="1.5" fill="#38BDF8" opacity="0.85"/>
+      <text x="148" y="326" class="node-title"><tspan x="148" dy="0">Planner &amp; Failover</tspan><tspan x="148" dy="13.5">Router</tspan></text>
+      <rect x="89.6" y="349" width="116.8" height="18" rx="9" fill="#0D1117" stroke="#38BDF8" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="148" y="361.5" class="node-tech">agent/planner.py</text>
+      <text x="148" y="382" class="node-metric">Gemini 503 failover + local</text>
     </g>
-  <text x="24" y="382" class="sub">Generated from architecture.json · Pure CSS/SMIL SVG (GitHub README compatible)</text>
+    <g>
+      <rect x="312" y="248" width="216" height="88" rx="11" fill="#13203A" stroke="#38BDF8" stroke-width="1.7" class="node-card" style="animation-delay:0.90s"/>
+      <rect x="313" y="249" width="214" height="3" rx="1.5" fill="#38BDF8" opacity="0.85"/>
+      <text x="420" y="269" class="node-title"><tspan x="420" dy="0">Open-Ended Runner &amp;</tspan><tspan x="420" dy="13.5">Faults</tspan></text>
+      <rect x="349.0" y="292" width="142.0" height="18" rx="9" fill="#0D1117" stroke="#38BDF8" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="420" y="304.5" class="node-tech">open_ended_runner.py</text>
+      <text x="420" y="325" class="node-metric">Fault Injection Harness</text>
+    </g>
+    <g>
+      <rect x="584" y="248" width="216" height="88" rx="11" fill="#3B1F06" stroke="#F59E0B" stroke-width="1.7" class="node-card" style="animation-delay:1.35s"/>
+      <rect x="585" y="249" width="214" height="3" rx="1.5" fill="#F59E0B" opacity="0.85"/>
+      <text x="692" y="274" class="node-title"><tspan x="692" dy="0">4-bit QLoRA Synthesizer</tspan></text>
+      <rect x="624.1" y="292" width="135.7" height="18" rx="9" fill="#0D1117" stroke="#F59E0B" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="692" y="304.5" class="node-tech">Qwen2.5-7B-Instruct</text>
+      <text x="692" y="325" class="node-metric">934 train / 235 val</text>
+    </g>
+    <g>
+      <rect x="856" y="134" width="216" height="88" rx="11" fill="#1E1B4B" stroke="#818CF8" stroke-width="1.7" class="node-card" style="animation-delay:1.80s"/>
+      <rect x="857" y="135" width="214" height="3" rx="1.5" fill="#818CF8" opacity="0.85"/>
+      <text x="964" y="160" class="node-title"><tspan x="964" dy="0">Deterministic Verifier</tspan></text>
+      <rect x="921.4" y="178" width="85.3" height="18" rx="9" fill="#0D1117" stroke="#818CF8" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="964" y="190.5" class="node-tech">verifier.py</text>
+      <text x="964" y="211" class="node-metric">219 passing tests</text>
+    </g>
+    <g>
+      <rect x="856" y="248" width="216" height="88" rx="11" fill="#042F2E" stroke="#10B981" stroke-width="1.7" class="node-card" style="animation-delay:2.25s"/>
+      <rect x="857" y="249" width="214" height="3" rx="1.5" fill="#10B981" opacity="0.85"/>
+      <text x="964" y="269" class="node-title"><tspan x="964" dy="0">Decision Gate (ANSWER /</tspan><tspan x="964" dy="13.5">WARN)</tspan></text>
+      <rect x="905.6" y="292" width="116.8" height="18" rx="9" fill="#0D1117" stroke="#10B981" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="964" y="304.5" class="node-tech">Calibration Gate</text>
+      <text x="964" y="325" class="node-metric">ANSWER / WARN · 0% Hallucination</text>
+    </g>
+    <g>
+      <rect x="856" y="362" width="216" height="88" rx="11" fill="#3F0A0A" stroke="#FF2A2A" stroke-width="1.7" class="node-card" style="animation-delay:2.70s"/>
+      <rect x="857" y="363" width="214" height="3" rx="1.5" fill="#FF2A2A" opacity="0.85"/>
+      <text x="964" y="383" class="node-title"><tspan x="964" dy="0">Crimson ABSTAIN / Fault</tspan><tspan x="964" dy="13.5">Branch</tspan></text>
+      <rect x="915.0" y="406" width="97.9" height="18" rx="9" fill="#0D1117" stroke="#FF2A2A" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="964" y="418.5" class="node-tech">Evidence Gate</text>
+      <text x="964" y="439" class="node-metric">Unverified -&gt; Safe ABSTAIN</text>
+    </g>
+
+  <!-- Legend Footer -->
+  <circle cx="28" cy="496" r="4" fill="#38BDF8"/>
+  <text x="38" y="500" class="legend">Data Flow</text>
+  <circle cx="122" cy="496" r="4" fill="#FF2A2A"/>
+  <text x="132" y="500" class="legend">Risk / Alert Branch</text>
+  <circle cx="272" cy="496" r="4" fill="#10B981"/>
+  <text x="282" y="500" class="legend">Verified Output</text>
+  <text x="1088" y="500" text-anchor="end" class="legend">Pure CSS/SMIL SVG · Auto-generated from architecture.json</text>
 </svg>

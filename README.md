@@ -132,7 +132,65 @@ Use this repository (or the generated `TraceRecover_teammate_handoff.zip` archiv
 4. **Update Legacy Browser E2E Tests (Optional):**
    - The 11 legacy multi-tab Playwright E2E tests (`test_browser_e2e.py`, `test_phase3_browser_e2e.py`, etc.) still reference removed developer tabs from the earlier 13-tab UI; update them if full browser E2E coverage of the streamlined 6-page Material Design 3 dashboard is desired.
 
+<!-- ARCHITECTURE:START -->
 ## System Architecture
 
-<p align="center"><img src="docs/architecture.svg" width="100%" alt="Animated architecture"/></p>
+<p align="center"><img src="docs/architecture.svg" width="100%" alt="Advanced System Architecture" /></p>
 
+<details>
+<summary>Developer Deep-Dive: Data Contracts &amp; Mermaid Spec</summary>
+
+### Component Data Contracts &amp; Failure Modes
+
+| Layer | Component | Input → Output | Failure / Fallback |
+|---|---|---|---|
+| Client & Planning | **FastAPI / Uvicorn Dashboard** (`web_dashboard.py`) | User task query -> HTTP/JSON run request | Returns structured 422 validation error or replays cached benchmark trace |
+| Client & Planning | **Planner & Failover Router** (`agent/planner.py`) | HTTP/JSON task -> Typed tool-call trace plan | Fails over automatically from Gemini 503 to local adapter without dropping context |
+| Execution & Faults | **Open-Ended Runner & Faults** (`open_ended_runner.py`) | Trace Context -> Tool observations or Fault Signal | Isolates timeouts, wrong outputs, and bad args into structured fault signals |
+| QLoRA Recovery | **4-bit QLoRA Synthesizer** (`synthesizer.py`) | Fault Signal + Trace -> Recovered Plan | Escalates to conservative abstain path when recovery confidence is below threshold |
+| Verification & Decision | **Deterministic Verifier** (`verifier.py`) | Recovered Plan / Trace -> Verified Verdict | Rejects ungrounded claims and routes immediately to crimson abstain branch |
+| Verification & Decision | **Decision Gate (ANSWER / WARN)** (`uncertainty_taxonomy.py`) | Verified Verdict -> Grounded response JSON | Downgrades borderline evidence to WARN with explicit uncertainty rationale |
+| Verification & Decision | **Crimson ABSTAIN / Fault Branch** (`uncertainty_taxonomy.py`) | Fault Signal -> Auditable ABSTAIN payload | Logs full JSONL diagnostic trace for post-hoc inspection |
+
+### Mermaid Specification (`docs/architecture.mmd`)
+
+```mermaid
+flowchart LR
+  subgraph client["Client & Planning"]
+    fastapi_ui["FastAPI / Uvicorn Dashboard<br/>[FastAPI · Uvicorn]<br/>POST /api/run · Live Demo UI"]
+    planner["Planner & Failover Router<br/>[agent/planner.py]<br/>Gemini 503 failover + local"]
+  end
+  subgraph execution["Execution & Faults"]
+    runner["Open-Ended Runner & Faults<br/>[open_ended_runner.py]<br/>Fault Injection Harness"]
+  end
+  subgraph recovery["QLoRA Recovery"]
+    qlora_synth[("4-bit QLoRA Synthesizer<br/>[Qwen2.5-7B-Instruct]<br/>934 train / 235 val")]
+  end
+  subgraph decision["Verification & Decision"]
+    verifier{"Deterministic Verifier<br/>[verifier.py]<br/>219 passing tests"}
+    decision_gate[("Decision Gate (ANSWER / WARN)<br/>[Calibration Gate]<br/>ANSWER / WARN · 0% Hallucination")]
+    abstain_branch["Crimson ABSTAIN / Fault Branch<br/>[Evidence Gate]<br/>Unverified -> Safe ABSTAIN"]
+  end
+  fastapi_ui -->|"HTTP/JSON"| planner
+  planner -->|"Trace Context"| runner
+  runner -.->|"Fault Signal"| qlora_synth
+  qlora_synth -->|"Recovered Plan"| verifier
+  verifier -->|"Verified Verdict"| decision_gate
+  verifier -.->|"Fault Signal"| abstain_branch
+  classDef data fill:#3B1F06,stroke:#F59E0B,color:#F8FAFC;
+  classDef process fill:#13203A,stroke:#38BDF8,color:#F8FAFC;
+  classDef decision fill:#1E1B4B,stroke:#818CF8,color:#F8FAFC;
+  classDef error fill:#3F0A0A,stroke:#FF2A2A,color:#F8FAFC;
+  classDef output fill:#042F2E,stroke:#10B981,color:#F8FAFC;
+  classDef start fill:#064E3B,stroke:#10B981,color:#F8FAFC;
+  class fastapi_ui start;
+  class planner process;
+  class runner process;
+  class qlora_synth data;
+  class verifier decision;
+  class decision_gate output;
+  class abstain_branch error;
+```
+
+</details>
+<!-- ARCHITECTURE:END -->
