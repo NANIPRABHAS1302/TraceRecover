@@ -1,0 +1,7 @@
+
+authors:
+  - family-names: "Reddy"
+    given-names: "Pyadhindi Lakshmi Narasimha"
+    orcid: "https://orcid.org/0009-0001-6721-2855"
+version: "0.1.0"
+# doi: "10.5281/zenodo.PENDING" # Populate with Zenodo DOI after publishing v0.1.0 release
